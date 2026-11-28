@@ -1,0 +1,10 @@
+# Idle gap: the second request arrives long after the first one is served.
+# The head waits and the clock jumps to time 100.
+# Hand-computed total seek distance:
+#   FCFS 47, SSTF 47, LOOK 47, C-LOOK 47, SCAN 325, C-SCAN 365
+# SCAN and C-SCAN first travel to the disk end, so they wait much longer.
+# disk head direction countJump
+200 53 R 1
+# cylinder arrival
+60 0
+20 100
