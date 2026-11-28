@@ -1,0 +1,16 @@
+# Textbook example: disk 0..199, head at 53, moving right (R), all requests arrive at time 0.
+# Return jump of C-SCAN / C-LOOK is counted (1).
+# Hand-computed total seek distance:
+#   FCFS 640, SSTF 236, SCAN 331, LOOK 299, C-SCAN 382, C-LOOK 322
+# With direction L instead: SCAN 236, LOOK 208, C-SCAN 386, C-LOOK 326
+# disk head direction countJump
+200 53 R 1
+# cylinder arrival
+98 0
+183 0
+37 0
+122 0
+14 0
+124 0
+65 0
+67 0
