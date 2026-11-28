@@ -1,0 +1,12 @@
+# Dynamic arrivals: requests keep arriving while the head is moving.
+# Trace it by hand: at every decision point only requests with arrival <= clock are in the queue.
+# FCFS total seek = 420 (50->90->30->120->55->20->150).
+# disk head direction countJump
+200 50 R 1
+# cylinder arrival
+90 0
+30 0
+120 10
+55 12
+20 30
+150 45
