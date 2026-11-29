@@ -1,1 +1,1 @@
-# ProcessPioneers-disk_sheduling_simulator
+# ProcessPioneers-disk_scheduling_simulator
