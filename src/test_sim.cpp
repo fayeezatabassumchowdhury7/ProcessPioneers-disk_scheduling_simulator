@@ -1,5 +1,7 @@
 // Automatic tests. Expected values were calculated by hand (see tests/TEST_REPORT.md).
 #include "types.h"
+#include <cstdio>
+#include <fstream>
 #include <iostream>
 using namespace std;
 
@@ -19,6 +21,27 @@ static vector<Request> book()                       // textbook queue, all arriv
     vector<Request> r;
     for (size_t i = 0; i < c.size(); i++) r.push_back({(int)i + 1, c[i], 0});
     return r;
+}
+
+
+// writes text to a temporary file and returns its name
+static string tmpFile(const string& text)
+{
+    const string name = "tmp_test_workload.txt";
+    ofstream f(name);
+    f << text;
+    return name;
+}
+
+// true if loadWorkload rejects the text
+static bool rejected(const string& text)
+{
+    Workload w;
+    string err;
+    string path = tmpFile(text);
+    bool ok = loadWorkload(path, w, err);
+    remove(path.c_str());
+    return !ok && !err.empty();
 }
 
 int main()
@@ -125,6 +148,30 @@ int main()
         vector<Request> q = book();
         simulate(Algo::SSTF, q, L);
         check("T21 input queue unchanged", q[0].cylinder, 98);
+    }
+
+    // T22-T29: invalid or special input files
+    {
+        Workload w;
+        string err;
+        check("T22 missing file rejected", loadWorkload("no_such_file.txt", w, err) ? 0 : 1, 1);
+        check("T23 header with missing field rejected", rejected("200 53 R\n10 0\n"), 1);
+        check("T24 direction X rejected", rejected("200 53 X 1\n10 0\n"), 1);
+        check("T25 arrival that is not a number rejected", rejected("200 53 R 1\n10 abc\n"), 1);
+        check("T26 line with too many values rejected", rejected("200 53 R 1\n10 0 7\n"), 1);
+        check("T27 cylinder outside the disk (in a file) rejected", rejected("200 53 R 1\n250 0\n"), 1);
+        check("T28 file with only comments rejected", rejected("# nothing here\n\n"), 1);
+        string path = tmpFile("# comment\n200 53 L 0\n\n# requests\n98\n183 5\n37 0\n");
+        bool ok = loadWorkload(path, w, err);
+        remove(path.c_str());
+        check("T29 valid file with comments loads", ok, 1);
+        check("T29 three requests read", (long)w.reqs.size(), 3);
+        check("T29 missing arrival defaults to 0", w.reqs[0].arrival, 0);
+        check("T30 oversized arrival (99999999999) rejected", rejected("200 53 R 1\n10 99999999999\n"), 1);
+        check("T31 return-jump flag 7 rejected", rejected("200 53 R 7\n10 0\n"), 1);
+        check("T31 return-jump flag -1 rejected", rejected("200 53 R -1\n10 0\n"), 1);
+        check("T31 return-jump flag 2x rejected", rejected("200 53 R 2x\n10 0\n"), 1);
+        check("T32 header disk size that is not a number rejected", rejected("abc 53 R 1\n10 0\n"), 1);
     }
 
     cout << "\n" << (total - failed) << " / " << total << " checks passed\n";
