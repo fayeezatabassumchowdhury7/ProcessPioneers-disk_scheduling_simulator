@@ -1,5 +1,9 @@
 # User Guide
 
+**Team:** Process Pioneers (Team 8)  
+**Members:** Fayeeza Tabassum Chowdhury (242-115-222), Tafhima Murshed Adri (242-115-230)
+
+
 ## 1. Build and start (Ubuntu / WSL2)
 
 ```bash
@@ -103,3 +107,5 @@ total_skipped, max_skipped, end_time.
 | `Line N: header must be: disk head R\|L 1\|0` | first line of the file has the wrong format |
 | `Request N: cylinder X is outside the disk range` | cylinder must be between 0 and disk size - 1 |
 | `No workload yet` | load, enter or generate data first |
+| `Line N: return-jump flag must be 0 or 1` | the last value of the first line must be 0 or 1 |
+| `Line N: arrival must be a whole number up to 1000000000` | arrival is not a number, or too big |
