@@ -4,6 +4,14 @@
 **Members:** Fayeeza Tabassum Chowdhury (242-115-222), Tafhima Murshed Adri (242-115-230)
 
 
+## Summary
+
+| | Count |
+|---|---|
+| Documented test cases | 41 (32 automatic cases T1-T32, which run 51 individual checks, plus 9 manual menu tests) |
+| Passed | 41 |
+| Failed | 0 |
+
 Run with `make test`. Expected values were calculated by hand.
 Textbook example: head 53, disk 0..199, queue 98 183 37 122 14 124 65 67.
 
@@ -44,6 +52,8 @@ Textbook example: head 53, disk 0..199, queue 98 183 37 122 14 124 65 67.
 
 Result of the last run: **51 / 51 checks passed**.
 
+Status of every test below: **PASS** (see the actual output at the end of this file).
+
 ## Bugs found by validation testing and fixed
 
 | Bug | Found by | Fix |
@@ -68,3 +78,63 @@ Run `./disksim` and type the input shown.
 | Request `37 -4` | Arrival time cannot be negative. |
 | Option 1 with a path that does not exist | Error: Cannot open file: ... |
 | Press Ctrl+D at a prompt | Program ends quietly |
+
+All 9 manual tests above gave exactly the expected message (status: PASS).
+
+## Actual output of the last run (`make test`)
+
+```
+PASS  T1  FCFS   got 640, expected 640
+PASS  T2  SSTF   got 236, expected 236
+PASS  T3  SCAN toward 0   got 236, expected 236
+PASS  T4  LOOK toward 0   got 208, expected 208
+PASS  T5  C-SCAN up, jump counted   got 382, expected 382
+PASS  T6  C-LOOK up, jump counted   got 322, expected 322
+PASS  T7  C-SCAN jump not counted   got 183, expected 183
+PASS  T8  C-LOOK jump not counted   got 153, expected 153
+PASS  T9  SCAN toward 199   got 331, expected 331
+PASS  T10 LOOK toward 199   got 299, expected 299
+PASS  T11 request at head: seek   got 0, expected 0
+PASS  T11 request at head: wait   got 0, expected 0
+PASS  T12 head request served first   got 53, expected 53
+PASS  T12 total seek   got 33, expected 33
+PASS  T13 FCFS idle gap seek   got 47, expected 47
+PASS  T13 SCAN idle gap seek   got 325, expected 325
+PASS  T13 C-SCAN idle gap seek   got 365, expected 365
+PASS  T13 LOOK finish time   got 140, expected 140
+PASS  T14 SSTF finishes started seek first   got 60, expected 60
+PASS  T14 SSTF total seek   got 18, expected 18
+PASS  T15 LOOK serves 55 on the way   got 55, expected 55
+PASS  T15 LOOK total seek   got 10, expected 10
+PASS  T15 LOOK wait of request 2   got 0, expected 0
+PASS  T16 duplicates total seek   got 17, expected 17
+PASS  T16 duplicates 2nd seek   got 0, expected 0
+PASS  T17 FCFS max skipped   got 0, expected 0
+PASS  T17 SSTF max skipped > 0   got 1, expected 1
+PASS  T18 SSTF max wait > SCAN max wait   got 1, expected 1
+PASS  T18 far request is served last by SSTF   got 199, expected 199
+PASS  T18 far request skipped by all 99 later ones   got 99, expected 99
+PASS  T19 generator is repeatable   got 1, expected 1
+PASS  T20 cylinder out of range rejected   got 1, expected 1
+PASS  T20 head out of range rejected   got 1, expected 1
+PASS  T20 empty queue rejected   got 1, expected 1
+PASS  T20 negative arrival rejected   got 1, expected 1
+PASS  T21 input queue unchanged   got 98, expected 98
+PASS  T22 missing file rejected   got 1, expected 1
+PASS  T23 header with missing field rejected   got 1, expected 1
+PASS  T24 direction X rejected   got 1, expected 1
+PASS  T25 arrival that is not a number rejected   got 1, expected 1
+PASS  T26 line with too many values rejected   got 1, expected 1
+PASS  T27 cylinder outside the disk (in a file) rejected   got 1, expected 1
+PASS  T28 file with only comments rejected   got 1, expected 1
+PASS  T29 valid file with comments loads   got 1, expected 1
+PASS  T29 three requests read   got 3, expected 3
+PASS  T29 missing arrival defaults to 0   got 0, expected 0
+PASS  T30 oversized arrival (99999999999) rejected   got 1, expected 1
+PASS  T31 return-jump flag 7 rejected   got 1, expected 1
+PASS  T31 return-jump flag -1 rejected   got 1, expected 1
+PASS  T31 return-jump flag 2x rejected   got 1, expected 1
+PASS  T32 header disk size that is not a number rejected   got 1, expected 1
+
+51 / 51 checks passed
+```
