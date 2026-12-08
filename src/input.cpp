@@ -1,7 +1,11 @@
 #include "types.h"
+#include <cerrno>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 using namespace std;
+
+const int MAX_ARRIVAL = 1000000000;
 
 string validateWorkload(const Workload& w)
 {
@@ -17,8 +21,23 @@ string validateWorkload(const Workload& w)
                    " is outside the disk range 0.." + to_string(c.disk - 1) + ".";
         if (r.arrival < 0)
             return "Request " + to_string(r.id) + ": arrival time cannot be negative.";
+        if (r.arrival > MAX_ARRIVAL)
+            return "Request " + to_string(r.id) + ": arrival time is too large (maximum " + to_string(MAX_ARRIVAL) + ").";
     }
     return "";
+}
+
+// Converts text to an int. Fails for empty text, letters after the number, or a value
+// outside lo..hi (this includes numbers too big for an int).
+static bool parseInt(const string& text, long lo, long hi, int& out)
+{
+    if (text.empty()) return false;
+    char* end = nullptr;
+    errno = 0;
+    long x = strtol(text.c_str(), &end, 10);
+    if (*end != '\0' || errno == ERANGE || x < lo || x > hi) return false;
+    out = (int)x;
+    return true;
 }
 
 // File format ('#' starts a comment line, blank lines are ignored):
@@ -40,31 +59,38 @@ bool loadWorkload(const string& path, Workload& w, string& err)
         size_t first = line.find_first_not_of(" \t\r");
         if (first == string::npos || line[first] == '#') continue;
 
+        // split the line into words
         istringstream ss(line);
-        string extra;
+        vector<string> tok;
+        string word;
+        while (ss >> word) tok.push_back(word);
+        string where = "Line " + to_string(lineNo) + ": ";
+
         if (!haveHeader) {
-            char d = 0;
-            int jump = 0;
-            if (!(ss >> tmp.cfg.disk >> tmp.cfg.head >> d >> jump) || (ss >> extra)) {
-                err = "Line " + to_string(lineNo) + ": header must be: disk head R|L 1|0";
+            if (tok.size() != 4 || !parseInt(tok[0], -2000000000L, 2000000000L, tmp.cfg.disk) ||
+                !parseInt(tok[1], -2000000000L, 2000000000L, tmp.cfg.head)) {
+                err = where + "header must be: disk head R|L 1|0";
                 return false;
             }
-            if (d == 'R' || d == 'r') tmp.cfg.dir = 1;
-            else if (d == 'L' || d == 'l') tmp.cfg.dir = -1;
-            else { err = "Line " + to_string(lineNo) + ": direction must be R or L"; return false; }
-            tmp.cfg.countJump = (jump != 0);
+            const string& d = tok[2];
+            if (d == "R" || d == "r") tmp.cfg.dir = 1;
+            else if (d == "L" || d == "l") tmp.cfg.dir = -1;
+            else { err = where + "direction must be R or L"; return false; }
+            if (tok[3] != "0" && tok[3] != "1") {
+                err = where + "return-jump flag must be 0 or 1";
+                return false;
+            }
+            tmp.cfg.countJump = (tok[3] == "1");
             haveHeader = true;
         } else {
             int cyl = 0, arr = 0;
-            if (!(ss >> cyl)) {
-                err = "Line " + to_string(lineNo) + ": expected 'cylinder [arrival]'";
+            if (tok.size() > 2) { err = where + "too many values"; return false; }
+            if (!parseInt(tok[0], -2000000000L, 2000000000L, cyl)) {
+                err = where + "expected 'cylinder [arrival]'";
                 return false;
             }
-            if (!(ss >> arr)) {
-                if (!ss.eof()) { err = "Line " + to_string(lineNo) + ": arrival must be a number"; return false; }
-                arr = 0;
-            } else if (ss >> extra) {
-                err = "Line " + to_string(lineNo) + ": too many values";
+            if (tok.size() == 2 && !parseInt(tok[1], -(long)MAX_ARRIVAL, MAX_ARRIVAL, arr)) {
+                err = where + "arrival must be a whole number up to " + to_string(MAX_ARRIVAL);
                 return false;
             }
             tmp.reqs.push_back({(int)tmp.reqs.size() + 1, cyl, arr});
