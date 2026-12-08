@@ -1,5 +1,9 @@
 # Design
 
+**Team:** Process Pioneers (Team 8)  
+**Members:** Fayeeza Tabassum Chowdhury (242-115-222), Tafhima Murshed Adri (242-115-230)
+
+
 ## 1. Structure
 
 ```
@@ -99,7 +103,8 @@ All text is built from the results:
 All input is read as whole lines and converted with checks, so wrong input never crashes the
 program; the user is asked again. Rejected: disk size < 1 or > 1,000,000, head outside the disk,
 direction other than R/L, empty queue, more than 100,000 requests, cylinder outside the disk,
-negative arrival time, wrong file format (the error names the line number).
+negative arrival time, arrival time above 1,000,000,000, return-jump flag other than 0 or 1,
+numbers that are too big or not numbers at all, wrong file format (the error names the line number).
 
 ## 9. Known limits
 
